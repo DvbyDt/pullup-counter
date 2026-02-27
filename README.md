@@ -49,27 +49,39 @@ pip install opencv-python mediapipe numpy
 ### Basic Usage
 
 ```bash
-python PullupCounter.py /path/to/video.mp4
+python PullupCounter.py
 ```
 
-### With Video Rotation (for phone videos)
+This will run with the default test video included in the repository.
+
+### Command-Line Arguments
 
 ```bash
-python PullupCounter.py video.mp4 --rotate 0  # 90° clockwise
-python PullupCounter.py video.mp4 --rotate 1  # 180°
-python PullupCounter.py video.mp4 --rotate 2  # 90° counter-clockwise
+python PullupCounter.py [OPTIONS]
 ```
 
-### Save Output Video
+**Options:**
+- `-v, --video PATH` - Path to input video file (default: test_video.mp4)
+- `-r, --rotate {0,1,2}` - Rotation: 0=90°CW, 1=180°, 2=90°CCW (default: 2)
+- `--top-threshold FLOAT` - Y-threshold for top position (default: 0.68)
+- `--bottom-threshold FLOAT` - Y-threshold for bottom position (default: 0.70)
+- `--no-display` - Run without display window (prints results to console)
 
+### Examples
+
+**Use your own video:**
 ```bash
-python PullupCounter.py video.mp4 -o output.mp4
+python PullupCounter.py -v /path/to/your/video.mp4 -r 0
 ```
 
-### Custom Thresholds
-
+**Adjust thresholds:**
 ```bash
-python PullupCounter.py video.mp4 --top-threshold 0.65 --bottom-threshold 0.75
+python PullupCounter.py --top-threshold 0.65 --bottom-threshold 0.75
+```
+
+**Run without display (headless mode):**
+```bash
+python PullupCounter.py --no-display
 ```
 
 ## Command-Line Arguments
