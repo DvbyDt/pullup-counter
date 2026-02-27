@@ -9,6 +9,25 @@ import numpy as np
 import time
 import urllib.request
 import os
+import argparse
+
+def parse_arguments():
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(description='AI-powered Pull-up Counter')
+    parser.add_argument('-v', '--video', type=str, default='test_video.mp4',
+                        help='Path to input video file (default: test_video.mp4)')
+    parser.add_argument('-r', '--rotate', type=int, choices=[0, 1, 2], default=2,
+                        help='Rotation: 0=90°CW, 1=180°, 2=90°CCW (default: 2)')
+    parser.add_argument('--top-threshold', type=float, default=0.68,
+                        help='Y-threshold for top position (default: 0.68)')
+    parser.add_argument('--bottom-threshold', type=float, default=0.70,
+                        help='Y-threshold for bottom position (default: 0.70)')
+    parser.add_argument('--no-display', action='store_true',
+                        help='Run without display window')
+    return parser.parse_args()
+
+# Parse arguments
+args = parse_arguments()
 
 # Download MediaPipe pose model if not present
 MODEL_PATH = "pose_landmarker_lite.task"
@@ -34,11 +53,12 @@ options = vision.PoseLandmarkerOptions(
 )
 pose_landmarker = vision.PoseLandmarker.create_from_options(options)
 
-# Configuration
-VIDEO_PATH = 'test_video.mp4'
-MANUAL_ROTATION_CODE = cv2.ROTATE_90_COUNTERCLOCKWISE
-TOP_Y_THRESHOLD = 0.68
-BOTTOM_Y_THRESHOLD = 0.70
+# Configuration from arguments
+VIDEO_PATH = args.video
+ROTATION_MAP = {0: cv2.ROTATE_90_CLOCKWISE, 1: cv2.ROTATE_180, 2: cv2.ROTATE_90_COUNTERCLOCKWISE}
+MANUAL_ROTATION_CODE = ROTATION_MAP.get(args.rotate)
+TOP_Y_THRESHOLD = args.top_threshold
+BOTTOM_Y_THRESHOLD = args.bottom_threshold
 MESSAGE_DISPLAY_DURATION_FRAMES = 30
 
 # State variables
@@ -139,10 +159,16 @@ while cap.isOpened():
                     cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 255), 4, cv2.LINE_AA)
         message_frames_left -= 1
 
-    cv2.imshow('Pull-up Counter', image)
-
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+    # Show display window unless disabled
+    if not args.no_display:
+        cv2.imshow('Pull-up Counter', image)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+    else:
+        # Print progress for non-display mode
+        if pullup_count != getattr(parse_arguments, 'last_count', 0):
+            print(f"Pull-up #{pullup_count} detected!")
+            parse_arguments.last_count = pullup_count
 
 cap.release()
 cv2.destroyAllWindows()
